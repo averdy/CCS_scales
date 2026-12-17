@@ -1,0 +1,290 @@
+%% CONTROLLABILITY_v1.tex
+%% Which dynamical scales can 4D-Var control? SWOT assimilation in the California Current System.
+%% Template: AGU/JGR-Oceans (agujournal.cls), copied from ANALYSIS/BGOSE_NO3/manuscript.
+%%
+%% Versioning: new drafts get a new _vN copy rather than overwriting this file.
+%% Numbers come from ../scripts/compute_scale_metrics.py and compute_common_passes.py;
+%% figures from ../scripts/make_figures.py. Open items are marked TODO.
+
+\documentclass[draft,linenumbers]{agujournal}
+\journalname{JGR-Oceans}
+
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{amsmath}
+
+\begin{document}
+
+%% ------------------------------------------------------------------------ %%
+\title{Controllability of Dynamical Scales in 4D-Var}
+
+% TODO: author list, order and affiliations to be confirmed.
+\authors{A. Verdy\affil{1}, TODO: coauthors\affil{1}}
+
+\affiliation{1}{Scripps Institution of Oceanography, 9500 Gilman Dr, La Jolla, CA 92093}
+
+\correspondingauthor{Ariane Verdy}{TODO: email}
+
+\begin{keypoints}
+\item The smallest sea surface height scale controlled by 4D-Var is set by control smoothing in short windows and by window length in long ones
+\item With 4 km control smoothing, SWOT is fitted down to 15--17 km wavelength in windows of up to 2 days, but only to about 50 km in 8 days
+\item Analyses can gain realistic small-scale variance without controlling it, so spectra alone overstate the scales that are constrained
+\end{keypoints}
+%% ------------------------------------------------------------------------ %%
+
+\begin{abstract}
+%% less than 250 words
+Wide-swath altimetry from the Surface Water and Ocean Topography (SWOT) mission observes sea surface height (SSH) at scales far smaller than ocean state estimates have been asked to fit. We ask which of these scales four-dimensional variational assimilation (4D-Var) can control. SWOT data from the one-day repeat phase are assimilated in a 2-km model of the California Current System, with windows of 3 hours to 8 days, two smoothing scales for the control adjustments (10 and 4 km), and with or without initial velocity among the controls. We measure control by the spectrum of the misfit relative to that of the observations, and define $\lambda_{50}$ as the wavelength below which the misfit exceeds half of the observed variance. With 10 km smoothing, $\lambda_{50}$ is 47--58 km for every window, as expected from the transfer function of the smoothing operator. With 4 km smoothing and velocity controls it is 15--17 km for windows of up to 2 days, increasing to 27 km at 4 days and 51 km at 8 days. Sampling does not explain this loss: on the same first-day passes, the 8-day analysis fits only to 50 km where the 1-day analysis fits to 16 km. The 8-day analyses nevertheless contain about half of the observed variance at 30--50 km, most of it out of phase with the observations. Smaller controlled scales come with stronger vertical velocity. Spectral agreement is therefore not evidence of control, and the choice of control smoothing should be matched to the window length.
+\end{abstract}
+%% ------------------------------------------------------------------------ %%
+
+\section{Introduction}
+
+The Surface Water and Ocean Topography (SWOT) mission maps sea surface height (SSH) in two dimensions at kilometer-scale posting \citep{morrow19,fu24}, and reveals balanced and unbalanced motions at scales that along-track altimeters could not map \citep{archer25}. Using these data to estimate the full ocean state requires assimilation into a dynamical model. It is not obvious, however, that a model which resolves a given scale can also be steered to match the observed ocean at that scale.
+
+Four-dimensional variational assimilation (4D-Var) adjusts a set of controls, such as initial conditions and surface forcing, so that a model trajectory fits observations distributed over a time window \citep{courtier94,wun13}. Because the model equations are satisfied exactly over the window, the approach is attractive for dynamical analysis, and it has been used for ocean state estimation at global and regional scales \citep{mazloff2010,moore11,forget15,verdy17BSOSE}. Two ingredients limit the scales that can be fitted. The first is the prior covariance of the controls, usually imposed with a smoothing operator \citep{weaver01,weaver13,bannister08}, which suppresses adjustments smaller than a chosen length. The second is the dynamics. Small scales evolve quickly and nonlinearly, and as the window grows the cost function becomes harder to minimize \citep{pires96,kohl02}.
+
+Earlier work has asked which wavelengths SWOT can constrain, using simulated observations and sequential or three-dimensional variational methods \citep{daddezio19,benkiran21,tchonang21}, and multi-scale schemes have been proposed to fit large and small scales separately \citep{li15}. Here we use real SWOT observations and a strong-constraint 4D-Var system, and treat the controlled scale as an outcome to be measured. We use \emph{controllability} in this practical sense: a scale is controlled if the optimized model matches the observed phase and amplitude at that scale, given the controls, their prior covariance, and the assimilation window. TODO: position against the formal control-theory definition, and complete the literature review.
+
+We ask three questions. How does the smallest controlled scale depend on the smoothing of the controls? How does it depend on the length of the window? And does adding initial velocity to the controls help?
+
+Section~\ref{sec:system} describes the assimilation system and the experiments. Section~\ref{sec:methods} defines the scale-dependent metrics and the limit expected from control smoothing. Section~\ref{sec:results} presents the results, followed by discussion (Section~\ref{sec:discussion}) and conclusions (Section~\ref{sec:conclusions}).
+
+\section{The Assimilation System}
+\label{sec:system}
+
+\subsection{Model}
+
+We use the MIT general circulation model \citep[MITgcm;][]{mar97a} in a California Current System (CCS) domain spanning \ang{27}N to \ang{43.1}N and \ang{130}W to \ang{113.9}W (Figure~\ref{fig:maps}). The grid spacing is $1/48^\circ$ in longitude and $1/60^\circ$ in latitude, or 1.7--2.1~km, with 100 vertical levels and a maximum depth of 5100~m. Level spacing is about 1--2~m at the surface and 10~m at 100~m depth. The time step is 300~s. Vertical mixing uses the K-profile parameterization \citep{large94} and horizontal viscosity is biharmonic, following the modified Leith scheme \citep{foxkemper08}. Surface fluxes are computed from hourly ERA5 atmospheric fields \citep{hersbach20}. Initial and lateral open boundary conditions come from the Copernicus Marine global $1/12^\circ$ analysis and forecast product (GLOBAL\_ANALYSISFORECAST\_PHY\_001\_024). The boundary conditions do not include tides. TODO: citation for the Copernicus product; confirm that no tidal forcing is applied anywhere in the model.
+
+\subsection{Observations}
+
+SWOT data are the Level-3 version 3 KaRIn product at 2~km posting, using the unfiltered SSH anomaly plus the mean dynamic topography and keeping only points with a zero quality flag. No subsampling is applied. During the one-day repeat phase in April 2023, two passes cross the domain every day: pass 026 in the evening (about 19 UTC) and pass 013 in the morning (about 07 UTC). The observation error is 2~cm and is treated as uncorrelated. The model and SWOT use different SSH references, so the mean difference over each observation file is removed before the misfit is computed.
+
+The cost function also contains nadir altimetry, satellite sea surface temperature, a mean dynamic topography, and temperature and salinity profiles from Argo floats and gliders. This paper evaluates the fit to SWOT only. TODO: list the contribution of each data type to the cost.
+
+\subsection{Controls and their smoothing}
+
+The controls are the initial temperature $T$ and salinity $S$, optionally the initial velocity $(u,v)$, and daily adjustments to seven atmospheric fields: air temperature, specific humidity, precipitation, shortwave and longwave radiation, and the two wind components. The optimization minimizes
+\begin{equation}
+J = \sum_i \frac{(y_i - H_i(\mathbf{x}) - \overline{d})^2}{\sigma_i^2} + \sum_j \xi_j^2,
+\label{eq:cost}
+\end{equation}
+where $y_i$ are the observations, $H_i(\mathbf{x})$ their model equivalents, $\sigma_i$ the observation errors, $\overline{d}$ the mean offset (zero for data other than SSH), and $\xi$ the nondimensional controls. The multipliers that weight each data type are omitted for clarity. The gradient of $J$ is computed with the adjoint of the MITgcm \citep{gie98,heimbach05}, in which the vertical mixing scheme is not differentiated, and $J$ is reduced with a quasi-Newton algorithm \citep{gil89}.
+
+The physical adjustment $\delta$ to each initial field is
+\begin{equation}
+\delta = \Sigma\, S\, \xi, \qquad \mathbf{B} = \Sigma\, S S^{T}\, \Sigma ,
+\label{eq:control}
+\end{equation}
+where $\Sigma$ is a diagonal matrix of prior standard deviations, $S$ a smoothing operator, and $\mathbf{B}$ the implied prior covariance. $S$ integrates a diffusion equation in pseudo-time \citep{weaver01} with diffusivity $K = L^2/2\mathcal{T}$, where $\mathcal{T}$ is the total pseudo-time. Away from coasts the result is a convolution with a Gaussian of standard deviation $L$. We use $L = 10$~km or $L = 4$~km for the initial conditions, and 20~km or 10~km, respectively, for the atmospheric controls. The vertical smoothing length is 1~m, so vertical smoothing is negligible.
+
+$S$ conserves the integral of $\xi$ but not its variance. For spatially white $\xi$, the standard deviation of the smoothed control is 0.055 with $L = 10$~km and 0.137 with $L = 4$~km. Reducing $L$ therefore both admits smaller scales and loosens the prior. The domain-median $\Sigma$ is \SI{5.7}{\degreeCelsius} for $T$, 0.95 for $S$, and 0.10~m~s$^{-1}$ for $u$ and $v$ at the surface, which corresponds to prior adjustments of about \SI{0.3}{\degreeCelsius}, 0.05, and 0.005~m~s$^{-1}$ with $L = 10$~km, and 2.5 times larger values with $L = 4$~km.
+
+\subsection{Experiments}
+
+We compare three control configurations (Table~\ref{tab:experiments}). TS10 uses $T$ and $S$ controls with $L = 10$~km, TS4 uses the same controls with $L = 4$~km, and TSUV4 adds $u$ and $v$ with $L = 4$~km. Each is run with windows of 3~hours, 1, 2, 4, and 8~days, all starting on 1 April 2023 at 17:00 UTC. The windows contain 1, 2, 4, 8, and 16 SWOT passes. The forward run is the model with no adjustment. The analyses are compared at the iteration listed in Table~\ref{tab:experiments}. These iterations differ among experiments, and their effect is discussed in Section~\ref{sec:discussion}.
+
+\begin{table}[t!]
+\caption{Experiments, with the iteration analyzed for each window. $L$ is the smoothing length of the initial-condition controls (3-D) and of the atmospheric controls (2-D).}
+\label{tab:experiments}
+\centering
+\begin{tabular}{lcccccccc}
+\hline
+ & Initial & \multicolumn{2}{c}{$L$ (km)} & \multicolumn{5}{c}{Iteration} \\
+Name & controls & 3-D & 2-D & 3 h & 1 d & 2 d & 4 d & 8 d \\
+\hline
+TS10  & $T,S$     & 10 & 20 & 6  & 6  & 8  & 11 & 10$^a$ \\
+TS4   & $T,S$     & 4  & 10 & 12 & 10 & 15 & 14 & 15 \\
+TSUV4 & $T,S,u,v$ & 4  & 10 & 19 & 15 & 19 & 21 & 20 \\
+\hline
+\multicolumn{9}{l}{$^a$Velocity controls were enabled in this run, but the initial velocity was not changed.}
+\end{tabular}
+\end{table}
+
+\section{Measuring Control by Scale}
+\label{sec:methods}
+
+\subsection{Spectral metrics}
+
+Each cross-track pixel of a SWOT pass gives one along-track line. The model is sampled at the times and positions of the observations, so SWOT, the analysis, and the forward run share identical points. Gaps of up to five points (10~km) are filled by linear interpolation, and each line is cut to 700 points (1400~km), detrended, and multiplied by a Hann window. Spectra are averaged over all lines of all passes in the window.
+
+Agreement between the model spectrum $E_m(k)$ and the observed spectrum $E_o(k)$ shows only that the variance is right. To test whether the features themselves are matched, we use the spectrum of the misfit,
+\begin{equation}
+R(k) = \frac{E_{m-o}(k)}{E_o(k)} .
+\label{eq:nsr}
+\end{equation}
+$R = 0$ for a perfect fit, $R = 1$ for a model with no variance at that scale, and $R = 1 + E_m/E_o$ for a model whose variance is uncorrelated with the observations. Adding uncontrolled variance therefore increases $R$. Following the convention used to define the resolution of altimetry maps \citep{ballarotta19}, we define $\lambda_{50}$ as the wavelength at which $R$, smoothed in $\log k$, first exceeds 0.5 toward small scales. $E_o$ includes SWOT measurement noise, which the model should not fit, so $\lambda_{50}$ is a conservative estimate of the controlled scale.
+
+The data used for evaluation are the data that were assimilated. The metrics measure whether the model \emph{can} be brought to the observations, which is the question of controllability, and not the skill of the analysis against independent data.
+
+\subsection{The limit set by control smoothing}
+
+The transfer function of $S$ is
+\begin{equation}
+\hat{S}(k) = \exp\left[-\tfrac{1}{2}(2\pi k L)^2\right].
+\label{eq:transfer}
+\end{equation}
+The gradient with respect to $\xi$ contains $S^T$ and the adjustment contains $S$, so a single gradient step from $\xi = 0$ is attenuated by $\hat{S}^2$. Further iterations can amplify $\xi$ and recover part of the loss, at the expense of the control penalty in Equation~\ref{eq:cost}. If an analysis captures a fraction $a$ of the observed amplitude in phase, then $R = (1-a)^2$, and $R = 0.5$ corresponds to $a = 0.29$. The wavelengths at which $\hat{S}$ and $\hat{S}^2$ equal 0.29 are 40 and 57~km for $L = 10$~km, and 16 and 23~km for $L = 4$~km (Figure~\ref{fig:transfer}a). We take these as the range of $\lambda_{50}$ expected if smoothing alone were limiting. The estimate assumes that SSH responds to the initial adjustment at the same wavelength.
+
+We verified Equation~\ref{eq:transfer} by applying the two smoothing scales to the same control vector, from iteration 21 of an 8-day TSUV4 optimization. The ratio of the power in the two sets of adjustments follows the predicted Gaussian down to wavelengths of about 15~km, below which it reaches the precision of the stored fields (Figure~S1).
+
+%FIG: smoother transfer function; lambda50 vs window
+\begin{figure}[t!]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_transfer_lambda50.png}
+\caption{(a) Transfer function of the control smoothing, for one application ($\hat{S}$, solid) and for one gradient step ($\hat{S}^2$, dashed). The gray line marks a response of 0.29, which corresponds to $R = 0.5$. (b) Smallest controlled wavelength $\lambda_{50}$ as a function of the assimilation window. Shading shows the range expected if control smoothing alone were limiting, for $L = 10$~km (green) and $L = 4$~km (blue).}
+\label{fig:transfer}
+\end{figure}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Overall fit to SWOT}
+
+The forward run differs from SWOT by 4.4--5.8~cm (standard deviation after removing the mean), depending on the window. Assimilation reduces this to 1.0--1.8~cm (Table~\ref{tab:metrics}), less than the prescribed error of 2~cm. The improvement is visible along the full length of both passes (Figure~\ref{fig:maps}). For every window the misfit is largest in TS10 and smallest in TSUV4, and from 1~day onward it grows with window length in TS4 and TSUV4.
+
+%FIG: SWOT, forward run, analyses, misfits: 1-day window
+\begin{figure}[t!]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_swot_maps_1day.png}
+\caption{SSH on the two SWOT passes of the 1-day window (1 April, 19:04 UTC, and the following morning): (a) SWOT, (b) forward run, (c) TS10 and (d) TSUV4 analyses, and (e--g) their differences from SWOT. The mean is removed from each field. The standard deviation of each difference is given in the panel title.}
+\label{fig:maps}
+\end{figure}
+
+\begin{table}[t!]
+\caption{Fit to SWOT for each window $W$: number of points $N$, standard deviation of model $-$ SWOT, and smallest controlled wavelength $\lambda_{50}$. The last three columns use only the passes of the first day, which are common to all windows of 1~day or more (for 3~h, the single pass of 1 April).}
+\label{tab:metrics}
+\centering
+\begin{tabular}{lrcccccccccc}
+\hline
+ & & \multicolumn{4}{c}{Misfit (cm)} & \multicolumn{3}{c}{$\lambda_{50}$ (km)} & \multicolumn{3}{c}{$\lambda_{50}$ (km), first day} \\
+$W$ & $N$ & Forward & TS10 & TS4 & TSUV4 & TS10 & TS4 & TSUV4 & TS10 & TS4 & TSUV4 \\
+\hline
+3 h & 49,103  & 5.84 & 1.28 & 0.98 & 0.97 & 52 & 32 & 15 & 52 & 32 & 15 \\
+1 d & 89,568  & 5.09 & 1.24 & 1.00 & 0.96 & 47 & 18 & 16 & 47 & 18 & 16 \\
+2 d & 179,044 & 4.58 & 1.41 & 1.11 & 1.00 & 48 & 25 & 17 & 49 & 26 & 17 \\
+4 d & 357,669 & 4.40 & 1.38 & 1.22 & 1.12 & 48 & 42 & 27 & 48 & 43 & 28 \\
+8 d & 715,841 & 4.53 & 1.75 & 1.60 & 1.47 & 58 & 59 & 51 & 57 & 51 & 50 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Short windows: control smoothing sets the scale}
+
+At wavelengths longer than 100~km all analyses follow SWOT, with a misfit of at most 5\% of the observed variance (Figures~\ref{fig:spectra} and~\ref{fig:nsr}). The forward run has nearly the right variance there, but its misfit is 33--49\% of the signal.
+
+At smaller scales the forward run has too little variance. This is expected, because its initial conditions come from a $1/12^\circ$ product and the windows are too short for small scales to develop. Assimilation adds variance down to a cutoff that depends on the smoothing. With $L = 10$~km the analysis spectrum returns to that of the forward run at about 40~km. With $L = 4$~km and windows of up to 2~days, the TSUV4 spectrum stays close to SWOT to about 20~km.
+
+$\lambda_{50}$ shows the same control (Figure~\ref{fig:transfer}b). In TS10 it is 47--58~km for every window, within or slightly above the 40--57~km expected from smoothing. In TSUV4 it is 15--17~km for windows of up to 2~days, at the lower end of the expected 16--23~km. For these windows the dynamics do not prevent a close fit to SWOT, and the scale that is fitted is the scale that the prior permits.
+
+%FIG: spectra, all windows and configurations
+\begin{figure}[p]
+\centering
+  \includegraphics[width=0.92\textwidth]{FIGURES/fig_spectra.png}
+\caption{Along-track SSH wavenumber spectra for the three configurations (columns) and five windows (rows): SWOT (black), forward run (dashed), analysis (color), and the analysis misfit to SWOT (gray). Scales are controlled where the gray curve lies well below the black curve.}
+\label{fig:spectra}
+\end{figure}
+
+%FIG: misfit-to-signal ratio
+\begin{figure}[t!]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_nsr.png}
+\caption{Ratio $R$ of the misfit spectrum to the SWOT spectrum for (a) TS10, (b) TS4, and (c) TSUV4, smoothed in $\log k$. Colors show the window length. The dashed curve is the forward run over 8~days, and the gray line marks $R = 0.5$, which defines $\lambda_{50}$.}
+\label{fig:nsr}
+\end{figure}
+
+\subsection{Long windows: control of small scales is lost}
+
+With $L = 4$~km, $\lambda_{50}$ increases with window length. In TSUV4 it is 17~km at 2~days, 27~km at 4~days, and 51~km at 8~days. In TS4 the loss begins earlier, with 18~km at 1~day, 25~km at 2~days, and 42~km at 4~days. At 8~days the three configurations are within 8~km of each other, and the advantage of finer control smoothing has nearly disappeared.
+
+Longer windows contain more passes, so this could reflect sampling. It does not. On the passes of the first day, which all windows of 1~day or more share, $\lambda_{50}$ in TSUV4 is 16, 17, 28, and 50~km for windows of 1, 2, 4, and 8~days (Table~\ref{tab:metrics}). Extending the window degrades the fit to observations that were fitted well by a shorter one.
+
+Within the 8-day window the misfit varies little with time (Figure~\ref{fig:lead}). $\lambda_{50}$ stays between 42 and 60~km in TSUV4 for the first 7~days, and increases only in the last day, to 73~km. If errors simply grew from a well-fitted initial state, the fit would be best at the start of the window. Instead, the compromise is spread over the whole trajectory.
+
+%FIG: 8-day runs pass by pass
+\begin{figure}[t!]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_8day_by_pass.png}
+\caption{Fit of the 8-day analyses to each SWOT pass: (a) standard deviation of model $-$ SWOT, (b) $\lambda_{50}$, and (c) $R$ in the 30--50~km band. Each point is one pass.}
+\label{fig:lead}
+\end{figure}
+
+\subsection{Variance without control}
+
+The spectra of the 8-day analyses look better than their misfits (Figure~\ref{fig:energy}). At 30--50~km, TS4 and TSUV4 contain 52\% and 47\% of the SWOT variance at 8~days, similar to the 44\% and 45\% at 1~day. But their misfit in this band is 92\% and 85\% of the signal at 8~days, compared with 21\% and 18\% at 1~day. If the model variance were entirely uncorrelated with SWOT, the misfit would be about 150\%, so some correlation remains, but the analysis is only slightly better than one with no variance in this band.
+
+The same holds at 50--100~km in TS4, where the variance reaches 93\% of that observed at 8~days while the misfit rises to 46\%. The additional variance is produced by the model dynamics acting on the adjusted initial state, and the optimization does not control its phase.
+
+%FIG: band variance and misfit
+\begin{figure}[t!]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_energy_vs_error.png}
+\caption{Variance of the analysis (open squares, dashed) and of its misfit to SWOT (circles, solid), as fractions of the SWOT variance in three wavelength bands: (a) 50--100~km, (b) 30--50~km, and (c) 15--30~km.}
+\label{fig:energy}
+\end{figure}
+
+\subsection{Effect of velocity controls}
+
+Adding initial velocity to the controls improves the fit at small scales for every window, and most strongly at 3~hours and at 4~days. At 3~hours, $\lambda_{50}$ is 15~km in TSUV4 and 32~km in TS4. At 4~days it is 27 and 42~km, and at 1~day the two are nearly equal (16 and 18~km). One possible explanation for the 3-hour window is that SSH must be adjusted within the 2~hours that separate the initial time from the only pass, which velocity convergence can do faster than a change in density. TODO: test this, for example from the SSH tendency at the start of the two analyses. TSUV4 was also run for more iterations than TS4, so part of the difference may reflect convergence.
+
+\subsection{Dynamical response: vertical velocity}
+
+Controlling smaller scales increases the vertical velocity $w$ (Figure~\ref{fig:wvel}). The domain-wide standard deviation of $w$ at the end of the first day is 0.64~mm~s$^{-1}$ in the forward run, and 0.78, 1.15, and 1.11~mm~s$^{-1}$ in the 1-day TS10, TS4, and TSUV4 analyses. All analyses show an initial transient, in which $w$ peaks within the first half day and then decays. The peak grows with the window length, reaching 2.6~mm~s$^{-1}$ in the 8-day TS4 and TSUV4 analyses. The excess persists: after 8~days the standard deviation is 1.2~mm~s$^{-1}$ with $L = 4$~km and 0.76~mm~s$^{-1}$ with $L = 10$~km.
+
+Applying the two smoothing scales to the same controls isolates the effect of $L$. With $L = 4$~km, $w$ is 41\% larger after 8~days than with $L = 10$~km. The $T$ and $S$ adjustments change little (10--14\% larger rms, spatial correlation 0.98--0.99), whereas the $u$ and $v$ adjustments nearly double and have a correlation of only 0.83 (Figures~S2 and~S3). The velocity adjustments are therefore dominated by the scales that the smoothing removes.
+
+TODO: separate balanced from unbalanced motion in the transient (for example with divergence or Rossby number statistics), to determine whether the added $w$ is realistic submesoscale activity or an artifact of initialization.
+
+%FIG: standard deviation of w
+\begin{figure}[t!]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_wvel_sd.png}
+\caption{Standard deviation of vertical velocity over the model domain for (a) TS10, (b) TS4, and (c) TSUV4. Colors show the window length. The dashed curve is the forward run, available for the first day. The initial value is not shown.}
+\label{fig:wvel}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+The results describe two regimes. In short windows the controlled scale follows from the prior covariance and can be predicted from the smoothing length before any assimilation is run. In long windows it does not depend on the smoothing length, and lies near 50~km for this region, season, and observing system. The transition occurs at about 2~days for $L = 4$~km. With $L = 10$~km the smoothing limit and the long-window limit are similar, so the window length appears to matter little.
+
+Three mechanisms could explain the loss of control in long windows, and these experiments do not separate them.
+
+\begin{enumerate}
+\item \textbf{Limited control.} The initial state is the main means of adjusting the interior ocean. Once small scales decorrelate from it, no choice of initial condition can fit all passes. The forcing controls have daily resolution and 10--20~km smoothing, and cannot compensate.
+\item \textbf{Nonlinearity.} The cost function may develop multiple minima as the window exceeds the predictability time of small scales \citep{pires96}, and the adjoint gradient becomes less useful. The gradual loss of fit on the first-day passes is consistent with this.
+\item \textbf{Incomplete convergence.} The analyses are at iterations 6--21, and the larger problem may need more iterations to fit the same scales.
+\end{enumerate}
+
+Distinguishing the first two from the third is the most important remaining test. TODO: show $\lambda_{50}$ against iteration for at least the 1-day and 8-day TSUV4 runs, and compare all experiments at a common iteration or a common relative reduction of the cost. TODO: use an identical-twin experiment, in which a perfect fit exists, to separate limited control from nonlinearity and from model error.
+
+Several other limits apply. The evaluation uses assimilated data. A forecast from the end of each window, compared with later SWOT passes, would show whether control at small scales yields predictive skill. The experiments cover a single start date. A 1-day TSUV4 analysis starting on 9 April gives $\lambda_{50} = 20$~km, close to the 16~km found for 1 April. TODO: add this case to the paper once its forward run has been confirmed. The model has no tides, so internal tide signals that remain in SWOT cannot be fitted and contribute to the misfit. SWOT errors are correlated in space, whereas we treat them as uncorrelated. Finally, the estimates of $\lambda_{50}$ for short windows rest on one or two passes. TODO: add confidence intervals.
+
+For applications, these results suggest matching the control smoothing to the window. A small $L$ with a long window adds variance and vertical velocity without adding control. A sequence of short windows, or a scheme that fits large scales in a long window and then small scales in short ones \citep[cf.][]{li15}, may retain control of both. The results also give a caution for evaluating high-resolution analyses: a realistic wavenumber spectrum is a necessary but not a sufficient sign that observations constrain the corresponding scales.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+We assimilated SWOT SSH in a 2-km model of the California Current System and measured the scales that 4D-Var controls, for windows of 3~hours to 8~days and for control smoothing of 10 and 4~km.
+
+\begin{itemize}
+\item In windows of up to 2~days, control smoothing sets the smallest controlled wavelength: 47--52~km with $L = 10$~km, and 15--17~km with $L = 4$~km and velocity controls.
+\item In 8-day windows the smallest controlled wavelength is 51--59~km whatever the smoothing, and the fit degrades even for observations at the start of the window.
+\item Long-window analyses contain small-scale variance that is mostly out of phase with the observations, so the misfit spectrum is needed to identify controlled scales.
+\item Finer control smoothing increases vertical velocity throughout the window.
+\end{itemize}
+
+TODO: closing paragraph on implications for SWOT state estimation, once the convergence and twin experiments are complete.
+
+%% ------------------------------------------------------------------------ %%
+\section*{Open Research}
+TODO: availability of the MITgcm configuration, the analyses, and the analysis scripts. SWOT Level-3 data are distributed by AVISO (TODO: citation and DOI for version 3).
+
+\acknowledgments
+TODO: funding and computing resources.
+
+\bibliography{CONTROLLABILITY_biblio}
+
+\end{document}

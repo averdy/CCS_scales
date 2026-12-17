@@ -1,0 +1,56 @@
+%% CONTROLLABILITY_SI.tex
+%% Supporting Information for CONTROLLABILITY_v1.tex. Same template as the main manuscript.
+
+\documentclass[draft,linenumbers]{agujournal}
+\journalname{JGR-Oceans}
+
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{url}
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+
+%% ------------------------------------------------------------------------ %%
+\title{Supporting Information for ``Controllability of Dynamical Scales in 4D-Var''}
+
+\authors{A. Verdy\affil{1}, TODO: coauthors\affil{1}}
+
+\affiliation{1}{Scripps Institution of Oceanography, 9500 Gilman Dr, La Jolla, CA 92093}
+
+\correspondingauthor{Ariane Verdy}{TODO: email}
+
+%% ------------------------------------------------------------------------ %%
+\noindent\textbf{Contents of this file}
+\begin{enumerate}
+\item Figures S1 to S3
+\end{enumerate}
+
+\noindent\textbf{Introduction}
+
+These figures compare the initial-condition adjustments obtained by applying two
+smoothing lengths, $L = 4$~km and $L = 10$~km, to the same nondimensional control vector
+(iteration 21 of an 8-day optimization with $T$, $S$, $u$, and $v$ controls). They isolate the
+effect of the smoothing operator from that of the optimization.
+
+%% ------------------------------------------------------------------------ %%
+\begin{figure}[t!]
+  \noindent\includegraphics[width=\textwidth]{FIGURES/figS_smoothing_spectra.png}
+\caption{Spectra of the adjustments with the two smoothing lengths, and the ratio of their power compared with the prediction from the Gaussian transfer function, $\exp[(2\pi k)^2(10^2-4^2)\,\mathrm{km}^2]$.}
+\label{fig:S1_spectra}
+\end{figure}
+
+\begin{figure}[t!]
+  \noindent\includegraphics[width=0.9\textwidth]{FIGURES/figS_smoothing_ts_maps.png}
+\caption{Temperature and salinity adjustments at 1~m and 102~m with $L = 4$~km (left) and $L = 10$~km (center), and their difference (right).}
+\label{fig:S2_ts}
+\end{figure}
+
+\begin{figure}[t!]
+  \noindent\includegraphics[width=0.9\textwidth]{FIGURES/figS_smoothing_uv_maps.png}
+\caption{As Figure~\ref{fig:S2_ts}, but for the velocity components $u$ and $v$.}
+\label{fig:S3_uv}
+\end{figure}
+
+\end{document}
