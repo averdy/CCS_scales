@@ -217,9 +217,29 @@ $\lambda_{50}$ shows the same control (Figure~\ref{fig:transfer}b). In TS10 it i
 \subsection{Effect of velocity controls}
 \label{sec:velocity}
 
-Adding initial velocity to the controls improves the fit at small scales for every window, and most strongly at 3~hours and at 4~days. At 3~hours, $\lambda_{50}$ is 15~km in TSUV4 and 32~km in TS4. At 4~days it is 27 and 42~km, and at 1~day the two are nearly equal (16 and 18~km). One possible explanation for the 3-hour window is that SSH must be adjusted within the 2~hours that separate the initial time from the only pass, which velocity convergence can do faster than a change in density. TODO: test this, for example from the SSH tendency at the start of the two analyses. TSUV4 was also run for more iterations than TS4, so part of the difference may reflect convergence.
+Adding initial velocity to the controls improves the fit at small scales for every window, and most strongly at 3~hours and at 4~days. At 3~hours, $\lambda_{50}$ is 15~km in TSUV4 and 32~km in TS4. At 4~days it is 27 and 42~km, and at 1~day the two are nearly equal (16 and 18~km). TSUV4 was also run for more iterations than TS4, so part of the difference may reflect convergence.
 
-TODO: describe what the velocity controls contain in the 3-hour TSUV4 analysis: maps and spectra of the $u$ and $v$ adjustments, their magnitude relative to the prior, and their vertical structure. Compare them with the geostrophic velocity implied by the $T$ and $S$ adjustments, to separate balanced from unbalanced adjustments, and use the time series of $w$ and of the velocity response (for example its frequency content relative to the local inertial frequency) to identify the time scales they excite.
+The 3-hour window shows what the velocity controls contain when the model has little time to evolve (Figure~\ref{fig:uv3h}). Near the surface, the $u$ and $v$ adjustments are small, with a standard deviation of 0.08~mm~s$^{-1}$ and a maximum of 1.4~mm~s$^{-1}$, compared with currents of order 0.1--0.5~m~s$^{-1}$. They form eddy-scale patterns confined to the swath of the single pass. The adjustments grow with depth, and reach 1.5~mm~s$^{-1}$ (rms) at 2500--3500~m (Figure~\ref{fig:uv3h}g), whereas the $T$ and $S$ adjustments are concentrated in the upper 200~m. The depth-mean velocity adjustment is dominated by a basin-scale flow of 1--2~mm~s$^{-1}$ toward the northwest over the southern and central domain (Figures~\ref{fig:uv3h}c and~d), not by structures at the 4-km smoothing scale. Deep levels are 100--200~m thick, so a small change in their velocity carries a large transport, and the convergence of the depth-integrated adjustment implies an initial SSH tendency of 41~cm~h$^{-1}$ (rms), most of it at small scales (Figure~\ref{fig:uv3h}e).
+
+The deep adjustment nevertheless has little effect on the SSH seen by SWOT. To fit the pass, SSH must change by 5.8~cm (rms) relative to the forward run, mostly as a north--south tilt of about $\pm 10$~cm along the pass (Figure~\ref{fig:ssh3h}). TS4, which adjusts only $T$ and $S$, reproduces this change as well as TSUV4 does. After smoothing along track with a 50-km Gaussian, both analyses correlate with the needed change at 1.00, with residuals of 0.38~cm for TS4 and 0.48~cm for TSUV4. The two analyses differ from each other by only 0.37~cm (rms), divided evenly between scales longer and shorter than 50~km. The only gain from the velocity controls is at small scales, where the residual decreases from 0.70 to 0.62~cm. This small change in variance is consistent with the difference in $\lambda_{50}$, because the 15--30~km band carries little of the SSH variance.
+
+Within 3~hours, then, the large-scale SSH is fitted through the density field, and the velocity controls add a small improvement at the smallest scales. The largest velocity adjustments are deep and basin-scale, and are weakly constrained by the data. In a Boussinesq model, SSH changes only through the convergence of the depth-integrated flow. A change in $T$ and $S$ can therefore change SSH within 2~hours only through a fast, depth-integrated flow response to the new pressure gradients, carried by surface gravity waves. TODO: test this with hourly SSH and velocity output from the 3-hour TS4 and TSUV4 analyses, and use the frequency content of the velocity response, relative to the local inertial frequency, to identify the time scales excited by the velocity controls. TODO: confirm whether the ObsFit model equivalent of SSH is the free-surface height alone or includes a steric correction. TODO: compare the near-surface velocity adjustment with the geostrophic velocity implied by the $T$ and $S$ adjustments, to separate balanced from unbalanced adjustments.
+
+%FIG: velocity controls in the 3-hour window
+\begin{figure}[p]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_uv_controls_3h.png}
+\caption{Velocity controls in the 3-hour TSUV4 analysis (iteration 19). Adjustment of (a) $u$ and (b) $v$ at the surface, and (c, d) of the depth-mean velocity. (e) Initial SSH tendency implied by the convergence of the depth-integrated velocity adjustment, with the SWOT pass of the window in gray. (f) SSH change produced by the analysis at the pass (19:04~UTC), relative to the forward run. (g) Root-mean-square adjustment of $u$, $v$ (lower axis), $T$, and $S$ (upper axis) as a function of depth.}
+\label{fig:uv3h}
+\end{figure}
+
+%FIG: SSH change at the 3-hour pass, with and without velocity controls
+\begin{figure}[p]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_ssh_change_3h.png}
+\caption{SSH change at the SWOT pass of the 3-hour window (1 April 2023, 19:04~UTC), relative to the forward run: (a) needed to fit SWOT, (b) produced by TS4 and (c) by TSUV4, and (d) the difference between the two analyses. Each series has its mean over the pass removed. (e) Changes averaged across the swath. (f) Large-scale part of the changes (Gaussian smoothing along track with a standard deviation of 50~km) and (g) small-scale remainder, against the needed change.}
+\label{fig:ssh3h}
+\end{figure}
 
 \subsection{Evolution over 2 days}
 \label{sec:twodays}
