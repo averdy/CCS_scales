@@ -24,7 +24,7 @@
 %% ------------------------------------------------------------------------ %%
 \noindent\textbf{Contents of this file}
 \begin{enumerate}
-\item Figures S1 to S3
+\item Figures S1 to S4
 \end{enumerate}
 
 \noindent\textbf{Introduction}
@@ -32,7 +32,8 @@
 These figures compare the initial-condition adjustments obtained by applying two
 smoothing lengths, $L = 4$~km and $L = 10$~km, to the same nondimensional control vector
 (iteration 21 of an 8-day optimization with $T$, $S$, $u$, and $v$ controls). They isolate the
-effect of the smoothing operator from that of the optimization.
+effect of the smoothing operator from that of the optimization (Figures S1--S3).
+Figure S4 shows the estimate of SWOT noise from the temporal structure functions.
 
 %% ------------------------------------------------------------------------ %%
 \begin{figure}[t!]
@@ -51,6 +52,12 @@ effect of the smoothing operator from that of the optimization.
   \noindent\includegraphics[width=0.9\textwidth]{FIGURES/figS_smoothing_uv_maps.png}
 \caption{As Figure~\ref{fig:S2_ts}, but for the velocity components $u$ and $v$.}
 \label{fig:S3_uv}
+\end{figure}
+
+\begin{figure}[t!]
+  \noindent\includegraphics[width=\textwidth]{FIGURES/figS_noise.png}
+\caption{Estimate of the SWOT noise from the temporal structure function of SWOT SSH (1~April to early May 2023). (a, b) $D(\tau)$ at whole-day lags in 50-km and 10-km boxes, for Gaussian smoothing with standard deviations $L$ of 0 to 10~km, with linear (1--4~days, solid) and quadratic (1--7~days, dashed) fits extrapolated to zero lag; the intercept is twice the variance of the variability that is uncorrelated from one pass to the next. (c) Mean along-track SWOT spectrum over the 8-day window, with the levels of white noise implied by the intercepts and by the spectrum at wavelengths of 4--6~km. The spectrum has no flat floor, so the noise is not white.}
+\label{fig:S4_noise}
 \end{figure}
 
 \end{document}
