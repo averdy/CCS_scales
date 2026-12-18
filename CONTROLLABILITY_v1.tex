@@ -51,9 +51,20 @@ This paper builds on two earlier studies of the CCS. \citet{verdy14} used the ad
 
 \citet{verdy26} then assimilated SWOT, together with the conventional observing system, into a 2-km configuration of the same model over a 31-day window from May 2023. The analysis fit SWOT to within about 2~cm, and its SSH spectrum matched SWOT's down to wavelengths of about 70~km. That study showed that 4D-Var can fit the mesoscale over a month. To reach that solution, the initial-condition controls were smoothed over 10~km and the atmospheric controls over 20~km, SWOT was binned to 10~km, and the viscosity was reduced from 100 to 20~m$^2$~s$^{-1}$ in successive stages. A 1-day window fit the first day of SWOT data better than the 31-day window but drifted from the observations afterward. \citet{verdy26} suggested that shorter correlation scales and shorter or nested windows could extend control to smaller scales.
 
-This limit raises the question that motivates this paper: why can a model that resolves scales of a few kilometers, constrained by data at 2-km posting, not be made to fit SWOT below 70~km? Several features of the system could be responsible. The smoothing applied to the controls suppresses adjustments smaller than its length scale. Binning the observations and raising the viscosity remove small scales from the data and from the model. And over a month, small-scale features evolve nonlinearly and may no longer depend smoothly on the initial state. To separate these limits, we approach the problem from the other end. Rather than ask which scales survive a month-long window, we start from the shortest windows, where the model has little time to evolve, and ask what can be fitted at all. A 3-hour window contains a single SWOT pass and is close to a static fit of the initial state, so the scales it reaches are set by the controls and their prior covariance. We then lengthen the window to 1, 2, 4, and 8~days, and follow how the smallest fitted scale changes as the dynamics come into play. We use real SWOT observations at their full 2-km posting in the same strong-constraint 4D-Var system as \citet{verdy26}, and treat the controlled scale as an outcome to be measured. We use \emph{controllability} in this practical sense: a scale is controlled if the optimized model matches the observed phase and amplitude at that scale, given the controls, their prior covariance, and the assimilation window. TODO: position against the formal control-theory definition, and complete the literature review.
+This limit raises the question that motivates this paper: why can a model that resolves scales of a few kilometers, constrained by data at 2-km posting, not be made to fit SWOT below 70~km? Several features of the system could be responsible. The smoothing applied to the controls suppresses adjustments smaller than its length scale. Binning the observations and raising the viscosity remove small scales from the data and from the model. And over a month, small-scale features evolve nonlinearly and may no longer depend smoothly on the initial state. To separate these limits, we approach the problem from the other end and start from the shortest windows. The SWOT calibration and validation phase in spring 2023 is well suited to this, because the orbit repeated every day. Each swath was observed again 24 hours later, and where the two swaths of the domain cross, the ocean was observed every 12 hours. Changes in the ocean at a fixed location can therefore be followed through the window, without confusing them with changes in where it is sampled.
 
-We ask three questions. Can SWOT be fitted below 70~km at all, and what sets the limit in the shortest windows? How is that limit lost as the window lengthens toward the month-long windows of \citet{verdy26}? And does adding initial velocity to the controls help?
+In windows of 3 hours to 1 day, we first adjust only the initial temperature $T$ and salinity $S$. Over such short times the model evolves little, and the problem is close to a static fit of the initial density field to the observed SSH. Adding the initial velocity $(u,v)$ to the controls brings the ocean dynamics into the problem, because velocity adjustments that are not in balance with the density field must evolve during the window. Which time scales matter depends on the spatial scale of the adjustment. The inertial period ranges from about 17.5~hours at \ang{43}N to 26~hours at \ang{27}N, so a 3-hour window is much shorter than the time needed for geostrophic adjustment, whereas a 2-day window spans two to three inertial periods. A current of 0.2~m~s$^{-1}$ carries a feature 10~km in about 14~hours and 50~km in about 3~days. Submesoscale features therefore change within a day, whereas mesoscale eddies persist over the windows considered here. Internal gravity waves evolve faster still. The model has no tidal forcing, so internal tides are absent from it but not from SWOT.
+
+We use real SWOT observations at their full 2-km posting in the same strong-constraint 4D-Var system as \citet{verdy26}, and treat the fitted scale as an outcome to be measured. We use \emph{controllability} in this practical sense: a scale is controlled if the optimized model matches the observed phase and amplitude at that scale, given the controls, their prior covariance, and the assimilation window. TODO: position against the formal control-theory definition, and complete the literature review.
+
+We address the following questions.
+\begin{enumerate}
+\item On time scales of 3~hours to 1~day, can SWOT be fitted by adjusting the initial $T$ and $S$ with short correlation scales (4~km)?
+\item Can it still be fitted when longer correlation scales (10~km) are imposed through the smoothing of the controls?
+\item When the initial velocity is also adjusted, what do the velocity controls contain in a 3-hour assimilation, and which time scales of the dynamics (inertial, submesoscale, or mesoscale) become relevant?
+\item How do the SWOT signal and the fit to it change over 2~days?
+\item How is the smallest fitted scale lost as the window lengthens to 4 and 8~days, toward the month-long window of \citet{verdy26}?
+\end{enumerate}
 
 Section~\ref{sec:system} describes the assimilation system and the experiments. Section~\ref{sec:methods} defines the scale-dependent metrics and the limit expected from control smoothing. Section~\ref{sec:results} presents the results, followed by discussion (Section~\ref{sec:discussion}) and conclusions (Section~\ref{sec:conclusions}).
 
@@ -203,6 +214,18 @@ $\lambda_{50}$ shows the same control (Figure~\ref{fig:transfer}b). In TS10 it i
 \label{fig:nsr}
 \end{figure}
 
+\subsection{Effect of velocity controls}
+\label{sec:velocity}
+
+Adding initial velocity to the controls improves the fit at small scales for every window, and most strongly at 3~hours and at 4~days. At 3~hours, $\lambda_{50}$ is 15~km in TSUV4 and 32~km in TS4. At 4~days it is 27 and 42~km, and at 1~day the two are nearly equal (16 and 18~km). One possible explanation for the 3-hour window is that SSH must be adjusted within the 2~hours that separate the initial time from the only pass, which velocity convergence can do faster than a change in density. TODO: test this, for example from the SSH tendency at the start of the two analyses. TSUV4 was also run for more iterations than TS4, so part of the difference may reflect convergence.
+
+TODO: describe what the velocity controls contain in the 3-hour TSUV4 analysis: maps and spectra of the $u$ and $v$ adjustments, their magnitude relative to the prior, and their vertical structure. Compare them with the geostrophic velocity implied by the $T$ and $S$ adjustments, to separate balanced from unbalanced adjustments, and use the time series of $w$ and of the velocity response (for example its frequency content relative to the local inertial frequency) to identify the time scales they excite.
+
+\subsection{Evolution over 2 days}
+\label{sec:twodays}
+
+TODO: use the daily repeat of the SWOT passes to describe how the observed signal changes over 2~days, for example from the spectra of the 24-hour SSH differences on each swath and of the 12-hour differences at the crossover, and compare these changes with those of the forward run and of the 2-day analyses. Relate the scales that change within 1--2~days to the time scales in the Introduction (inertial, advective, submesoscale), and to the scales that are lost in longer windows.
+
 \subsection{Long windows: control of small scales is lost}
 
 With $L = 4$~km, $\lambda_{50}$ increases with window length. In TSUV4 it is 17~km at 2~days, 27~km at 4~days, and 51~km at 8~days. In TS4 the loss begins earlier, with 18~km at 1~day, 25~km at 2~days, and 42~km at 4~days. At 8~days the three configurations are within 8~km of each other, and the advantage of finer control smoothing has nearly disappeared.
@@ -235,10 +258,6 @@ The same holds at 50--100~km in TS4, where the variance reaches 93\% of that obs
 \caption{Variance of the analysis (open squares, dashed) and of its misfit to SWOT (circles, solid), as fractions of the SWOT variance in three wavelength bands: (a) 50--100~km, (b) 30--50~km, and (c) 15--30~km.}
 \label{fig:energy}
 \end{figure}
-
-\subsection{Effect of velocity controls}
-
-Adding initial velocity to the controls improves the fit at small scales for every window, and most strongly at 3~hours and at 4~days. At 3~hours, $\lambda_{50}$ is 15~km in TSUV4 and 32~km in TS4. At 4~days it is 27 and 42~km, and at 1~day the two are nearly equal (16 and 18~km). One possible explanation for the 3-hour window is that SSH must be adjusted within the 2~hours that separate the initial time from the only pass, which velocity convergence can do faster than a change in density. TODO: test this, for example from the SSH tendency at the start of the two analyses. TSUV4 was also run for more iterations than TS4, so part of the difference may reflect convergence.
 
 \subsection{Dynamical response: vertical velocity}
 
