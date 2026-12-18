@@ -62,7 +62,7 @@ We address the following questions.
 \item On time scales of 3~hours to 1~day, can SWOT be fitted by adjusting the initial $T$ and $S$ with short correlation scales (4~km)?
 \item Can it still be fitted when longer correlation scales (10~km) are imposed through the smoothing of the controls?
 \item When the initial velocity is also adjusted, what do the velocity controls contain in a 3-hour assimilation, and which time scales of the dynamics (inertial, submesoscale, or mesoscale) become relevant?
-\item How do the SWOT signal and the fit to it change over 2~days?
+\item How do the SWOT signal and the analyses change from one pass to the next, over hours to days?
 \item How is the smallest fitted scale lost as the window lengthens to 4 and 8~days, toward the month-long window of \citet{verdy26}?
 \end{enumerate}
 
@@ -148,6 +148,16 @@ The transfer function of $S$ is
 The gradient with respect to $\xi$ contains $S^T$ and the adjustment contains $S$, so a single gradient step from $\xi = 0$ is attenuated by $\hat{S}^2$. Further iterations can amplify $\xi$ and recover part of the loss, at the expense of the control penalty in Equation~\ref{eq:cost}. If an analysis captures a fraction $a$ of the observed amplitude in phase, then $R = (1-a)^2$, and $R = 0.5$ corresponds to $a = 0.29$. The wavelengths at which $\hat{S}$ and $\hat{S}^2$ equal 0.29 are 40 and 57~km for $L = 10$~km, and 16 and 23~km for $L = 4$~km (Figure~\ref{fig:transfer}a). We take these as the range of $\lambda_{50}$ expected if smoothing alone were limiting. The estimate assumes that SSH responds to the initial adjustment at the same wavelength.
 
 We verified Equation~\ref{eq:transfer} by applying the two smoothing scales to the same control vector, from iteration 21 of an 8-day TSUV4 optimization. The ratio of the power in the two sets of adjustments follows the predicted Gaussian down to wavelengths of about 15~km, below which it reaches the precision of the stored fields (Figure~S1).
+
+\subsection{Temporal structure functions}
+\label{sec:sf}
+
+The daily repeat of the SWOT passes allows the change of SSH at a fixed location to be measured directly. Each pass is averaged onto a fixed 2-km grid, so that repeated passes are compared cell by cell. The domain is divided into square boxes of side $B = 50$ or 10~km. For two passes at times $t_1$ and $t_2$, the mean over the cells observed at both times is removed from each, and
+\begin{equation}
+D(\tau) = \left\langle \left[\eta'(\mathbf{x}, t_2) - \eta'(\mathbf{x}, t_1)\right]^2 \right\rangle, \qquad \tau = |t_2 - t_1| ,
+\label{eq:sf}
+\end{equation}
+where $\eta'$ is SSH relative to the box mean and the average is over cells, boxes, and pairs of passes with the same lag. Removing the box mean keeps only variability at scales smaller than $B$, and also removes pass-to-pass offsets between the SWOT passes. $D$ tends to twice the within-box variance once the field has decorrelated. Lags of whole days compare passes on the same track; lags of half a day occur only where the two swaths cross. A box is used if at least half of its cells are observed at both times. $D$ is computed for SWOT, after Gaussian smoothing with standard deviations of 0 to 10~km, and for the model equivalents of the forward run and of each analysis, using only the passes inside each window.
 
 %FIG: smoother transfer function; lambda50 vs window
 \begin{figure}[t!]
@@ -253,10 +263,32 @@ In the 8-day analysis, the velocity adjustments are 10--20 times smaller than in
 \label{fig:ssh3h}
 \end{figure}
 
-\subsection{Evolution over 2 days}
+\subsection{Change between passes}
 \label{sec:twodays}
 
-TODO: use the daily repeat of the SWOT passes to describe how the observed signal changes over 2~days, for example from the spectra of the 24-hour SSH differences on each swath and of the 12-hour differences at the crossover, and compare these changes with those of the forward run and of the 2-day analyses. Relate the scales that change within 1--2~days to the time scales in the Introduction (inertial, advective, submesoscale), and to the scales that are lost in longer windows.
+Observed SSH changes over days to weeks at scales below 50~km (Figure~\ref{fig:sfswot}). In 50-km boxes, the rms difference between repeated SWOT passes grows from 1.3~cm at a lag of 1~day to 1.8~cm at 7~days and 2.4~cm at 28~days, and reaches half of its saturation value after 7--10~days. In 10-km boxes the picture is different. The rms difference is already 0.8~cm at 1~day, 63\% of its saturation value, and grows little afterward. A signal that evolves continuously would start near zero, so most of this short-lag difference is variability that is uncorrelated from one pass to the next: measurement noise, and fast motions such as internal tides that the model does not contain. Smoothing removes most of it: with a 10-km Gaussian, the 1-day difference in 10-km boxes drops from 0.79 to 0.17~cm, and the curve then grows over several days, as expected from an evolving signal.
+
+The model behaves differently (Figure~\ref{fig:sfwin}). In the forward run, the difference between passes starts near zero and grows steadily, from 0.4~cm at 1~day to 1.5~cm at 7~days in 50-km boxes. From 1 to 7~days, $D$ grows by 2.0~cm$^2$ in the forward run and by 1.5~cm$^2$ in SWOT, so the model's structure below 50~km evolves at about the observed rate. The difference lies at short lags, where SWOT has the offset described above and the model does not.
+
+The analyses lie between the two. In the 1- and 2-day windows, their difference between passes hardly depends on the lag. In 50-km boxes, TS4 differs by 0.72--0.79~cm between any two passes 0.5 to 1.5~days apart, two to four times the forward run (0.19--0.35~cm). The analyses therefore do not evolve smoothly from pass to pass; they jump between them, taking on part of the pass-to-pass differences in SWOT, which are 1.25--1.43~cm at the same lags. Finer control smoothing allows larger jumps: at every window, the 1-day difference of TS10 is the smallest of the three analyses, and those of TS4 and TSUV4 are 1.2--1.5 times larger in 50-km boxes. At scales below 10~km the analyses reach only 0.30--0.39~cm, compared with 0.74--0.80~cm in SWOT, so most of the short-lag SWOT difference at these scales is not fitted, consistent with it being mainly noise.
+
+In the 4- and 8-day windows, the analyses also evolve. From 1 to 3~days, $D$ in 50-km boxes grows by 0.9~cm$^2$ in TS4, 0.6~cm$^2$ in TSUV4 and 0.5~cm$^2$ in TS10, compared with 0.8~cm$^2$ in SWOT and 0.5~cm$^2$ in the forward run. The jump between consecutive passes also grows with the window: the 1-day difference of TS4 in 50-km boxes is 0.74~cm in the 2-day window, 0.95~cm at 4~days, and 0.98~cm at 8~days. Longer analyses thus carry more small-scale variability that changes from one day to the next, which is consistent with the variance at 30--50~km that is out of phase with the observations (Section~\ref{sec:variance}). TODO: estimate the SWOT noise from the extrapolation of $D$ to zero lag, and compare the analyses with SWOT after removing it. TODO: relate the lag dependence to the time scales in the Introduction (inertial, advective, submesoscale).
+
+%FIG: SWOT structure functions
+\begin{figure}[p]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_sf_swot.png}
+\caption{Temporal structure function of SWOT SSH, 1~April to early May 2023, in (left) 50-km and (right) 10-km boxes with the box mean removed: (top) rms difference $\sqrt{D(\tau)}$ and (bottom) $D$ normalized by twice the within-box variance. Shades show the standard deviation $L$ of a Gaussian smoothing applied to each pass. Lines connect whole-day lags (same track); open circles are half-day lags, available only where the two swaths cross.}
+\label{fig:sfswot}
+\end{figure}
+
+%FIG: structure functions inside each window, SWOT and model
+\begin{figure}[p]
+\centering
+  \includegraphics[width=\textwidth]{FIGURES/fig_sf_windows.png}
+\caption{Temporal structure function of SSH inside the 1-, 2-, 4-, and 8-day windows (columns), for SWOT (unsmoothed and with a 2-km Gaussian), the forward run, and the TS10, TS4, and TSUV4 analyses, in 50-km (top two rows) and 10-km boxes (bottom two rows). Each panel uses the passes of its window and the points where every series has a value. Rows alternate between $\sqrt{D(\tau)}$ and $D$ normalized by twice the within-box variance. Open circles are half-day lags at the swath crossover; the 1-day window has only this lag.}
+\label{fig:sfwin}
+\end{figure}
 
 \subsection{Long windows: control of small scales is lost}
 
