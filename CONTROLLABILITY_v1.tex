@@ -62,7 +62,7 @@ The configuration follows \citet{verdy26}, with the differences listed at the en
 
 \subsection{Observations}
 
-SWOT data are the Level-3 version 3 KaRIn product at 2~km posting, using the unfiltered SSH anomaly plus the mean dynamic topography and keeping only points with a zero quality flag. No subsampling is applied. During the one-day repeat phase in April 2023, two passes cross the domain every day: pass 026 in the evening (about 19 UTC) and pass 013 in the morning (about 07 UTC). The observation error is 2~cm and is treated as uncorrelated. The model and SWOT use different SSH references, so the mean difference over each observation file is removed before the misfit is computed. Model equivalents are computed by the ObsFit package, described in Appendix~A of \citet{verdy26}. SWOT SSH at these scales has been validated against in situ moorings at the calibration site \citep{wang25}.
+SWOT data are the Level-3 version 3 KaRIn product at 2~km posting, using the unfiltered SSH anomaly plus the mean dynamic topography and keeping only points with a zero quality flag. No subsampling is applied. During the one-day repeat phase in April 2023, two passes cross the domain every day: pass 026 in the evening (about 19 UTC) and pass 013 in the morning (about 07 UTC). The observation error is 2~cm and is treated as uncorrelated. The model and SWOT use different SSH references, so the mean difference over each observation file is removed before the misfit is computed. SWOT points between the outermost and second rows of model grid cells at the open boundaries are excluded from all the evaluation statistics. Model SSH there is set by the boundary conditions, which are not controlled, and differs from SWOT by about 12~cm (standard deviation) in both the forward run and every analysis. These points make up about 0.1\% of the data. TODO: they remain in the cost function of these runs, so remove them from the ObsFit input files of future runs. Model equivalents are computed by the ObsFit package, described in Appendix~A of \citet{verdy26}. SWOT SSH at these scales has been validated against in situ moorings at the calibration site \citep{wang25}.
 
 The cost function also contains nadir altimetry, satellite sea surface temperature, a mean dynamic topography, and temperature and salinity profiles from Argo floats and gliders. This paper evaluates the fit to SWOT only. TODO: list the contribution of each data type to the cost.
 
@@ -147,7 +147,7 @@ We verified Equation~\ref{eq:transfer} by applying the two smoothing scales to t
 
 \subsection{Overall fit to SWOT}
 
-The forward run differs from SWOT by 4.4--5.8~cm (standard deviation after removing the mean), depending on the window. Assimilation reduces this to 1.0--1.8~cm (Table~\ref{tab:metrics}), less than the prescribed error of 2~cm. The improvement is visible along the full length of both passes (Figure~\ref{fig:maps}). For every window the misfit is largest in TS10 and smallest in TSUV4, and from 1~day onward it grows with window length in TS4 and TSUV4.
+The forward run differs from SWOT by 4.4--5.8~cm (standard deviation after removing the mean), depending on the window. Assimilation reduces this to 0.8--1.7~cm (Table~\ref{tab:metrics}), less than the prescribed error of 2~cm. The improvement is visible along the full length of both passes (Figure~\ref{fig:maps}). For every window the misfit is largest in TS10 and smallest in TSUV4, and from 1~day onward it grows with window length in TS4 and TSUV4.
 
 %FIG: SWOT, forward run, analyses, misfits: 1-day window
 \begin{figure}[t!]
@@ -166,11 +166,11 @@ The forward run differs from SWOT by 4.4--5.8~cm (standard deviation after remov
  & & \multicolumn{4}{c}{Misfit (cm)} & \multicolumn{3}{c}{$\lambda_{50}$ (km)} & \multicolumn{3}{c}{$\lambda_{50}$ (km), first day} \\
 $W$ & $N$ & Forward & TS10 & TS4 & TSUV4 & TS10 & TS4 & TSUV4 & TS10 & TS4 & TSUV4 \\
 \hline
-3 h & 49,103  & 5.84 & 1.28 & 0.98 & 0.97 & 52 & 32 & 15 & 52 & 32 & 15 \\
-1 d & 89,568  & 5.09 & 1.24 & 1.00 & 0.96 & 47 & 18 & 16 & 47 & 18 & 16 \\
-2 d & 179,044 & 4.58 & 1.41 & 1.11 & 1.00 & 48 & 25 & 17 & 49 & 26 & 17 \\
-4 d & 357,669 & 4.40 & 1.38 & 1.22 & 1.12 & 48 & 42 & 27 & 48 & 43 & 28 \\
-8 d & 715,841 & 4.53 & 1.75 & 1.60 & 1.47 & 58 & 59 & 51 & 57 & 51 & 50 \\
+3 h & 49,023  & 5.82 & 1.18 & 0.84 & 0.84 & 52 & 32 & 15 & 52 & 32 & 15 \\
+1 d & 89,463  & 5.08 & 1.16 & 0.91 & 0.86 & 47 & 18 & 16 & 47 & 18 & 16 \\
+2 d & 178,834 & 4.57 & 1.36 & 1.03 & 0.92 & 48 & 25 & 17 & 49 & 26 & 17 \\
+4 d & 357,247 & 4.38 & 1.33 & 1.15 & 1.05 & 48 & 42 & 27 & 48 & 43 & 28 \\
+8 d & 714,996 & 4.52 & 1.70 & 1.54 & 1.41 & 58 & 59 & 51 & 57 & 51 & 50 \\
 \hline
 \end{tabular}
 \end{table}
@@ -205,7 +205,7 @@ With $L = 4$~km, $\lambda_{50}$ increases with window length. In TSUV4 it is 17~
 
 Longer windows contain more passes, so this could reflect sampling. It does not. On the passes of the first day, which all windows of 1~day or more share, $\lambda_{50}$ in TSUV4 is 16, 17, 28, and 50~km for windows of 1, 2, 4, and 8~days (Table~\ref{tab:metrics}). Extending the window degrades the fit to observations that were fitted well by a shorter one.
 
-Within the 8-day window the misfit varies little with time (Figure~\ref{fig:lead}). $\lambda_{50}$ stays between 42 and 60~km in TSUV4 for the first 7~days, and increases only in the last day, to 73~km. If errors simply grew from a well-fitted initial state, the fit would be best at the start of the window. Instead, the compromise is spread over the whole trajectory.
+Within the 8-day window the misfit varies little with time (Figure~\ref{fig:lead}). $\lambda_{50}$ stays between 42 and 61~km in TSUV4 for the first 7~days, and increases only in the last day, to 72~km. If errors simply grew from a well-fitted initial state, the fit would be best at the start of the window. Instead, the compromise is spread over the whole trajectory.
 
 %FIG: 8-day runs pass by pass
 \begin{figure}[t!]
